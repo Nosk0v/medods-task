@@ -2,6 +2,7 @@ package task
 
 import (
 	"context"
+	"time"
 
 	taskdomain "example.com/taskservice/internal/domain/task"
 )
@@ -26,10 +27,28 @@ type CreateInput struct {
 	Title       string
 	Description string
 	Status      taskdomain.Status
+	ScheduledAt *time.Time
+	Recurrence  *RecurrenceInput
 }
 
 type UpdateInput struct {
 	Title       string
 	Description string
 	Status      taskdomain.Status
+	ScheduledAt time.Time
 }
+
+type RecurrenceInput struct {
+	Type         string
+	IntervalDays *int
+	DayOfMonth   *int
+	Dates        []string
+}
+
+const (
+	RecurrenceDaily         = "daily"
+	RecurrenceMonthlyDay    = "monthly_day"
+	RecurrenceSpecificDates = "specific_dates"
+	RecurrenceEvenDays      = "even_days"
+	RecurrenceOddDays       = "odd_days"
+)

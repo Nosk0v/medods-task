@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/gorilla/mux"
 
@@ -31,6 +32,8 @@ func (h *TaskHandler) Create(w http.ResponseWriter, r *http.Request) {
 		Title:       req.Title,
 		Description: req.Description,
 		Status:      req.Status,
+		ScheduledAt: req.ScheduledAt,
+		Recurrence:  toRecurrenceInput(req.Recurrence),
 	})
 	if err != nil {
 		writeUsecaseError(w, err)
@@ -69,10 +72,21 @@ func (h *TaskHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if req.Recurrence != nil {
+		writeError(w, http.StatusBadRequest, errors.New("recurrence update is not supported"))
+		return
+	}
+
+	var scheduledAt time.Time
+	if req.ScheduledAt != nil {
+		scheduledAt = *req.ScheduledAt
+	}
+
 	updated, err := h.usecase.Update(r.Context(), id, taskusecase.UpdateInput{
 		Title:       req.Title,
 		Description: req.Description,
 		Status:      req.Status,
+		ScheduledAt: scheduledAt,
 	})
 	if err != nil {
 		writeUsecaseError(w, err)
